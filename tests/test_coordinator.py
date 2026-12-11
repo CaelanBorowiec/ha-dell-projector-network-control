@@ -56,7 +56,7 @@ async def test_setup_reads_each_page_once_and_commands_do_not_poll(
             lambda client: client.async_set_volume(4)
         )
         extra = fake.log[before:]
-        assert extra == [("GET", "/status.htm"), ("POST", "/tgi/status.tgi")]
+        assert extra == [("POST", "/tgi/status.tgi")]
         assert entry.runtime_data.last_update_success
     finally:
         await runner.cleanup()
