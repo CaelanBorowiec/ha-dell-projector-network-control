@@ -1,0 +1,226 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+
+<head>
+<title>Untitled Document</title>
+<meta HTTP-EQUIV="Content-Type" CONTENT=
+"text/html; charset=ISO-8859-1">
+<script LANGUAGE="javascript" SRC="/status.js" TYPE=
+"text/javascript">
+</script>
+</head>
+<body TEXT="#333333" LINK="#333333" VLINK="#333333" ALINK="#333333"
+LEFTMARGIN="0" TOPMARGIN="0" MARGINWIDTH="0" MARGINHEIGHT="0"
+LANGUAGE="javascript" ONLOAD="window_onload();">
+<form NAME="form1" METHOD="post" ACTION="/tgi/status.tgi">
+<input TYPE="hidden" NAME="PJSTATE" VALUE="1">
+<input TYPE="hidden" NAME="DSP_SOURCE" VALUE="121">
+<input TYPE="hidden" NAME="ERRORSTA" VALUE="">
+<input TYPE="hidden" NAME="FREEZE0" VALUE="">
+<input TYPE="hidden" NAME="HIDE0" VALUE="170"> 
+<table WIDTH="100%" HEIGHT="100%" BORDER="0" CELLPADDING="0"
+CELLSPACING="0">
+<tr>
+<td WIDTH="1" BGCOLOR="#333333"></td>
+<td VALIGN="top">
+<table WIDTH="634" HEIGHT="420" BORDER="0" CELLPADDING="2"
+CELLSPACING="2">
+<tr>
+<td WIDTH="6" HEIGHT="23">&nbsp;</td>
+<td WIDTH="707"><font COLOR="#0066CC" SIZE="5" FACE=
+"Arial, Helvetica, sans-serif"><strong>Projector Status and Control </strong></font></td></tr>
+<tr>
+<td HEIGHT="23" WIDTH="6">&nbsp;</td>
+<td WIDTH="707">&nbsp;</td></tr>
+<tr>
+<td HEIGHT="356" WIDTH="6">&nbsp;</td>
+<td VALIGN="top" WIDTH="707">
+<table WIDTH="622" BORDER="0" CELLSPACING="0" CELLPADDING="0"
+HEIGHT="605">
+<tr>
+<td HEIGHT="19" WIDTH="620"><strong><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">Projector Status </font></strong></td></tr>
+<tr>
+<td HEIGHT="427" WIDTH="620">
+<table WIDTH="623" BORDER="0" CELLSPACING="2" CELLPADDING="2"
+HEIGHT="569">
+<tr>
+<td WIDTH="142" HEIGHT="29"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">Projector Status </font></td>
+<td WIDTH="198" HEIGHT="29" COLSPAN="2"><input NAME="PJSTATE2"
+       TYPE="text" VALUE="Lamp ON " SIZE="25"></td>
+<td HEIGHT="29"><input NAME="PowerOn" STYLE="width: 90; height: 25"
+TYPE="submit" VALUE="Power ON ">&nbsp; <input NAME="PowerOff"
+STYLE="width: 90; height: 25" TYPE="submit" VALUE=
+"Power OFF "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">Power Saving </font></td>
+<td WIDTH="198" HEIGHT="27" COLSPAN="2"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><select NAME="PwSave" STYLE=
+"width: 190">
+<option VALUE="99" >----------------Select---------------- </option>
+<option VALUE="0" SELECTED>Off </option>
+<option VALUE="5" >5 min. </option>
+<option VALUE="15" >15 min. </option>
+<option VALUE="30" >30 min. </option>
+<option VALUE="45" >45 min. </option>
+<option VALUE="60" >60 min.</option>
+<option VALUE="120" >
+120 min. </option></select></font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnPwSave" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="25"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">Lamp Hours </font></td>
+<td WIDTH="198" HEIGHT="25" COLSPAN="2"><input NAME="LAMPHR"
+       TYPE="text" VALUE="1014 hr." SIZE="25"></td>
+<td COLSPAN="2" HEIGHT="25" WIDTH="257"></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="25"><script LANGUAGE="JavaScript"
+        TYPE="text/javascript">
+                                                if(parseInt(document.form1.ERRORSTA.value) == 0x55 || parseInt(document.form1.ERRORSTA.value) == 0) {           //Good
+                                                        document.write("<font color=#CCCCCC size=2 face=Arial, Helvetica, sans-serif>");
+                                                } else {
+                                                        document.write("<font size=2 face=Arial, Helvetica, sans-serif>");
+                                                }
+</script> Error Status </td>
+<td WIDTH="198" HEIGHT="25" COLSPAN="2"><input NAME="ERRORSTA2"
+TYPE="text" SIZE="25" VALUE=""></td>
+<td COLSPAN="2" HEIGHT="25" WIDTH="257"></td></tr>
+<tr>
+<td HEIGHT="21" COLSPAN="5" WIDTH="613">
+<hr></td></tr>
+<tr>
+<td HEIGHT="18" COLSPAN="5" WIDTH="613"><strong><font SIZE="2"
+      FACE="Arial, Helvetica, sans-serif">Image Control </font></strong></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Operation Mode </font></td>
+<td WIDTH="102" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input TYPE="radio" VALUE="28"
+       NAME="ecoMode" >Full Power </font></td>
+<td WIDTH="106" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input TYPE="radio" VALUE="27"
+       NAME="ecoMode" CHECKED>ECO Mode </font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnECOMode" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Projection Mode </font></td>
+<td WIDTH="198" HEIGHT="27" COLSPAN="2"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><select NAME="PrjMode"
+        STYLE="width: 190">
+<option VALUE="99" >---------------Select--------------- </option>
+<option VALUE="0" >Front Projection-Desktop</option>
+<option VALUE="1" SELECTED>Front Projection-Ceiling Mount </option>
+<option VALUE="2" >Rear Projection-Desktop  </option>
+<option VALUE="3" >
+Rear Projection-Ceiling Mount </option></select></font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnPrjMode" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Source Select </font></td>
+<td WIDTH="198" HEIGHT="27" COLSPAN="2"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><select NAME="PrjSRC" STYLE=
+"width: 190">
+<option VALUE="0" >---------------Select--------------- </option>
+<option VALUE="113" >VGA-A</option>
+<option VALUE="114" >VGA-B</option>
+<option VALUE="115" >S-Video</option>
+<option VALUE="116" >Composite Video</option>
+<option VALUE="117" >Component</option>
+<option VALUE="118" >Display Port</option>
+<option VALUE="119" >HDMI-A</option>
+<option VALUE="120" >
+HDMI-B</option></select></font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnSource" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Video Mode </font></td>
+<td WIDTH="198" HEIGHT="27" COLSPAN="2"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><select NAME="VideoMode"
+        STYLE="width: 190">
+<option VALUE="99" >---------------Select--------------- </option>
+<option VALUE="0" >Presentation Mode </option>
+<option VALUE="1" SELECTED>Bright Mode </option>
+<option VALUE="2" >Movie Mode </option>
+<option VALUE="3" >sRGB Mode </option>
+<option VALUE="4" >
+Custom Mode </option></select></font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnVideo" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Blank screen </font></td>
+<td WIDTH="58" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input TYPE="radio" VALUE="85"
+       NAME="hide" >On </font></td>
+<td WIDTH="132" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input TYPE="radio" VALUE="170"
+       NAME="hide" CHECKED>Off </font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnHide" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Aspect Ratio </font></td>
+<td WIDTH="108" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input TYPE="radio" VALUE="1"
+       NAME="Aspect" CHECKED>1:1  &nbsp;
+       <input TYPE="radio" VALUE="2" NAME="Aspect" 
+       >4:3 </font></td>
+<td WIDTH="90" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input TYPE="radio" VALUE="3"
+       NAME="Aspect" >16:9 </font></td>
+<td COLSPAN="2" HEIGHT="27" WIDTH="257"><input TYPE="submit"
+       NAME="btnAspect" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="27"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Brightness </font></td>
+<td WIDTH="198" HEIGHT="27" COLSPAN="2"><input TYPE="text"
+       SIZE="18" MAXLENGTH="3" NAME="Bright" VALUE="67">
+       <font SIZE="1" FACE=
+       "Arial, Helvetica, sans-serif">(0~100)</font></td>
+<td COLSPAN="2" HEIGHT="26" WIDTH="257"><input TYPE="submit"
+       NAME="btnBright" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="26"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Contrast </font></td>
+<td WIDTH="198" HEIGHT="26" COLSPAN="2"><input TYPE="text"
+       SIZE="18" MAXLENGTH="3" NAME="Contrast" VALUE=
+       "50"> <font SIZE="1" FACE=
+       "Arial, Helvetica, sans-serif">(0~100)</font></td>
+<td COLSPAN="2" HEIGHT="26" WIDTH="257"><input TYPE="submit"
+       NAME="btnContrast" VALUE="Submit "></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="26"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input NAME="btnAutoAdj"
+       STYLE="width: 150; height: 25" TYPE="submit" VALUE=
+       "Auto Adjust "></font></td>
+<td HEIGHT="26" COLSPAN="3"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif"><input NAME="btnReset" STYLE=
+"width: 129; height: 25" TYPE="submit" VALUE=
+"Factory Reset ">&nbsp;&nbsp; <input NAME="btnReload" STYLE=
+"width: 129; height: 25" TYPE="submit" VALUE=
+"Refresh"></font></td></tr>
+<tr>
+<td HEIGHT="26" COLSPAN="5" WIDTH="613">
+<hr></td></tr>
+<tr>
+<td HEIGHT="26" COLSPAN="5" WIDTH="613"><strong><font SIZE="2"
+      FACE="Arial, Helvetica, sans-serif">Audio Control </font></strong></td></tr>
+<tr>
+<td WIDTH="142" HEIGHT="26"><font SIZE="2" FACE=
+"Arial, Helvetica, sans-serif">&nbsp;Volume </font></td>
+<td WIDTH="198" HEIGHT="26" COLSPAN="2"><input TYPE="text"
+       SIZE="18" MAXLENGTH="2" NAME="Volume" VALUE="20">
+       <font SIZE="1" FACE=
+       "Arial, Helvetica, sans-serif">(0~20)</font></td>
+<td COLSPAN="2" HEIGHT="26" WIDTH="257"><input TYPE="submit"
+       NAME="btnVol" VALUE=
+       "Submit"></td></tr></table></td></tr></table></td></tr></table></td></tr></table></form>
+
+</body>
+</html>

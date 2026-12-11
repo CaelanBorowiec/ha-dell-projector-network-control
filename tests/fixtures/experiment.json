@@ -1,0 +1,2081 @@
+{
+  "host": "192.168.1.100",
+  "capture_only": false,
+  "client_view": {
+    "group_name": "7609WU",
+    "projector_name": "D24005",
+    "location": "Theater",
+    "contact": "",
+    "status_text": "Standby",
+    "power_status": "Standby",
+    "is_on": false,
+    "lamp_hours": 1014,
+    "firmware_version": "M0R001",
+    "ip_address": "192.168.1.100",
+    "mac_address": "00:1E:C9:BA:5D:C5",
+    "password_enabled": false,
+    "source_code": null,
+    "error_status": null,
+    "eco_mode": false,
+    "blank_screen": true,
+    "projection_mode": 99,
+    "video_mode": 99,
+    "power_saving": 99,
+    "aspect": 1,
+    "brightness": 0,
+    "contrast": 0,
+    "volume": 0,
+    "raw_form": {
+      "PJSTATE": "0",
+      "DSP_SOURCE": "0",
+      "ERRORSTA": "Standby ",
+      "FREEZE0": "",
+      "HIDE0": "0",
+      "PJSTATE2": "Standby ",
+      "LAMPHR": "1014 hr.",
+      "ERRORSTA2": "",
+      "Bright": "0",
+      "Contrast": "0",
+      "Volume": "0",
+      "ecoMode": "28",
+      "hide": "85",
+      "Aspect": "1",
+      "PwSave": "99",
+      "PrjMode": "99",
+      "VideoMode": "99",
+      "PrjSRC": "0"
+    }
+  },
+  "standby_power_on_payload": "PJSTATE=0&DSP_SOURCE=0&ERRORSTA=Standby+&FREEZE0=&HIDE0=0&PJSTATE2=Standby+&PowerOn=Power+ON+&PwSave=99&LAMPHR=1014+hr.&ERRORSTA2=&PrjMode=99&PrjSRC=0&VideoMode=99&Bright=0&Contrast=0&Volume=0",
+  "minimal_power_on": "http 1606 bytes",
+  "minimal_power_on_result": "Lamp ON",
+  "power_on_method": "minimal",
+  "reached_lamp_on": "Lamp ON",
+  "whole_form_response": "status",
+  "whole_form": {
+    "bright_before": 67,
+    "bright_sent_in_volume_post": 72,
+    "bright_after": "67",
+    "volume_after": "19",
+    "other": {
+      "Contrast": "50",
+      "PwSave": "0",
+      "PrjMode": "1",
+      "VideoMode": "1",
+      "ecoMode": "27",
+      "hide": "170",
+      "Aspect": "1"
+    },
+    "applied_whole_form": false
+  },
+  "minimal_volume_response": "status",
+  "minimal_volume": {
+    "sent": 20,
+    "volume_after": "20",
+    "bright_after": "58",
+    "volume_changed": true,
+    "bright_unchanged": false
+  },
+  "restore": [
+    "Bright",
+    "Contrast",
+    "Volume",
+    "VideoMode"
+  ],
+  "power_off_method": "full_form",
+  "power_off_result": "Standby",
+  "log": [
+    {
+      "t": 1796956501.194,
+      "event": "http",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "seconds": 0.279,
+      "bytes": 799,
+      "frameset": true
+    },
+    {
+      "t": 1796956501.452,
+      "event": "http",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "seconds": 0.258,
+      "bytes": 799,
+      "frameset": true
+    },
+    {
+      "t": 1796956501.453,
+      "event": "bootstrap",
+      "cookie": "ATOP=xaV0d"
+    },
+    {
+      "t": 1796956503.193,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 1.74,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956508.839,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 5.646,
+      "bytes": 9948,
+      "frameset": false
+    },
+    {
+      "t": 1796956508.843,
+      "event": "snapshot",
+      "label": "standby",
+      "power": "Standby",
+      "home_status": "Standby",
+      "Bright": "0",
+      "Contrast": "0",
+      "Volume": "0",
+      "PwSave": null,
+      "PrjMode": null,
+      "PrjSRC": null,
+      "VideoMode": null,
+      "ecoMode": null,
+      "hide": null,
+      "Aspect": null
+    },
+    {
+      "t": 1796956508.847,
+      "event": "send_minimal_power_on",
+      "body": "PowerOn=Power+ON+"
+    },
+    {
+      "t": 1796956510.937,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 2.09,
+      "bytes": 1606,
+      "frameset": false
+    },
+    {
+      "t": 1796956513.766,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 2.827,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956513.766,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Lamp ON"
+    },
+    {
+      "t": 1796956522.429,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 8.662,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956522.429,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Lamp ON"
+    },
+    {
+      "t": 1796956523.712,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 1.283,
+      "bytes": 5319,
+      "frameset": false
+    },
+    {
+      "t": 1796956525.736,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 2.024,
+      "bytes": 9998,
+      "frameset": false
+    },
+    {
+      "t": 1796956525.741,
+      "event": "snapshot",
+      "label": "lamp_on",
+      "power": "Power Saving",
+      "home_status": "Power Saving",
+      "Bright": "67",
+      "Contrast": "50",
+      "Volume": "19",
+      "PwSave": null,
+      "PrjMode": "1",
+      "PrjSRC": null,
+      "VideoMode": "1",
+      "ecoMode": "27",
+      "hide": "170",
+      "Aspect": "1"
+    },
+    {
+      "t": 1796956525.748,
+      "event": "whole_form_test",
+      "bright": 67,
+      "sent_bright": 72,
+      "volume": 19
+    },
+    {
+      "t": 1796956530.6,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 4.853,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956531.556,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.954,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956533.856,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 2.3,
+      "bytes": 9992,
+      "frameset": false
+    },
+    {
+      "t": 1796956533.86,
+      "event": "snapshot",
+      "label": "after_whole_form",
+      "power": "Lamp ON",
+      "home_status": "Lamp ON",
+      "Bright": "67",
+      "Contrast": "50",
+      "Volume": "19",
+      "PwSave": "0",
+      "PrjMode": "1",
+      "PrjSRC": null,
+      "VideoMode": "1",
+      "ecoMode": "27",
+      "hide": "170",
+      "Aspect": "1"
+    },
+    {
+      "t": 1796956533.86,
+      "event": "minimal_volume_test",
+      "body": "Volume=20&btnVol=Submit"
+    },
+    {
+      "t": 1796956536.327,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 2.467,
+      "bytes": 9992,
+      "frameset": false
+    },
+    {
+      "t": 1796956537.266,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.938,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956539.528,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 2.261,
+      "bytes": 9992,
+      "frameset": false
+    },
+    {
+      "t": 1796956539.533,
+      "event": "snapshot",
+      "label": "after_minimal_volume",
+      "power": "Lamp ON",
+      "home_status": "Lamp ON",
+      "Bright": "58",
+      "Contrast": "68",
+      "Volume": "20",
+      "PwSave": "0",
+      "PrjMode": "1",
+      "PrjSRC": null,
+      "VideoMode": "4",
+      "ecoMode": "27",
+      "hide": "170",
+      "Aspect": "1"
+    },
+    {
+      "t": 1796956541.774,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 2.241,
+      "bytes": 9992,
+      "frameset": false
+    },
+    {
+      "t": 1796956541.78,
+      "event": "restore",
+      "field": "Bright",
+      "value": "67"
+    },
+    {
+      "t": 1796956543.852,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 2.072,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956545.546,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.694,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956545.55,
+      "event": "restore",
+      "field": "Contrast",
+      "value": "50"
+    },
+    {
+      "t": 1796956547.592,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 2.043,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956549.275,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.682,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956549.277,
+      "event": "restore",
+      "field": "Volume",
+      "value": "19"
+    },
+    {
+      "t": 1796956551.226,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 1.948,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956552.903,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.677,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956552.906,
+      "event": "restore",
+      "field": "VideoMode",
+      "value": "1"
+    },
+    {
+      "t": 1796956555.651,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 2.746,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956557.332,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.68,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956559.044,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.708,
+      "bytes": 10000,
+      "frameset": false
+    },
+    {
+      "t": 1796956559.883,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.838,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956559.886,
+      "event": "power_off_check",
+      "status": "Lamp ON",
+      "home": "Lamp ON",
+      "attempt": 0
+    },
+    {
+      "t": 1796956559.887,
+      "event": "send_power_off",
+      "attempt": 0
+    },
+    {
+      "t": 1796956560.529,
+      "event": "http",
+      "method": "POST",
+      "path": "/tgi/status.tgi",
+      "status": 200,
+      "seconds": 0.641,
+      "bytes": 1606,
+      "frameset": false
+    },
+    {
+      "t": 1796956561.971,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 1.44,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956561.971,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956562.8,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.829,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956562.8,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956564.418,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.618,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956564.422,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956565.235,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.813,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956565.235,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956566.873,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.638,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956566.875,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956567.694,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.819,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956567.694,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956569.322,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.628,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956569.326,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956570.149,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.823,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956570.149,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956571.769,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.62,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956571.771,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956572.593,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.822,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956572.593,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956574.202,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.609,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956574.205,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956575.059,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.855,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956575.06,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956576.7,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.64,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956576.702,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956577.536,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.834,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956577.536,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956579.149,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.612,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956579.153,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956579.984,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.831,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956579.984,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956581.596,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.611,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956581.598,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956582.415,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.816,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956582.415,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956584.705,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 2.29,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956584.708,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956585.993,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 1.285,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956585.993,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956587.605,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.611,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956587.608,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956588.429,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.821,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956588.429,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956590.112,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.683,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956590.114,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956590.959,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.845,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956590.959,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956592.583,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.624,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956592.585,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956593.408,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.823,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956593.408,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956595.033,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.626,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956595.035,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956595.856,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.821,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956595.856,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956597.468,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.612,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956597.47,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956598.289,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.819,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956598.289,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956599.898,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.609,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956599.9,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956600.728,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.828,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956600.729,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956602.348,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.619,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956602.35,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956603.196,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.846,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956603.196,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956604.825,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.63,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956604.828,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956605.664,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.836,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956605.664,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956607.275,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.611,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956607.277,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956608.118,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.842,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956608.119,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956609.737,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.618,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956609.739,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956610.566,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.827,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956610.567,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956612.193,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.627,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956612.196,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956613.037,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.84,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956613.037,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956614.652,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.615,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956614.655,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956615.5,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.845,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956615.5,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956617.119,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.619,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956617.121,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956617.943,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.822,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956617.943,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956619.562,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.618,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956619.566,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956620.384,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.818,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956620.384,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956622.013,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.629,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956622.015,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956622.837,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.822,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956622.837,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956624.448,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.611,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956624.45,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956625.277,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.827,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956625.277,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956626.89,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.613,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956626.892,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956627.722,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.83,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956627.722,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956629.336,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.614,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956629.338,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956630.172,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.834,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956630.172,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956631.786,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.614,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956631.788,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956632.605,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.817,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956632.605,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956634.209,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.604,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956634.213,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956635.034,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.821,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956635.034,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956636.642,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.609,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956636.644,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956637.463,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.819,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956637.464,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956639.105,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.641,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956639.107,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956639.922,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.815,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956639.922,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956641.529,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.607,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956641.532,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956642.345,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.813,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956642.346,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956643.981,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.635,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956643.983,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956644.808,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.825,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956644.808,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956647.392,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 2.584,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956647.393,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956648.379,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.985,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956648.379,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956650.007,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.628,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956650.009,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956650.826,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.817,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956650.827,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956652.449,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.622,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956652.452,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956653.297,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.845,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956653.297,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956654.913,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.616,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956654.915,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956655.738,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.823,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956655.739,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956657.366,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.627,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956657.368,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956658.185,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.817,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956658.185,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956659.802,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.617,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956659.805,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956660.62,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.815,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956660.62,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956662.245,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.625,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956662.249,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956663.085,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.836,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956663.086,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956664.7,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.614,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956664.701,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956665.53,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.828,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956665.53,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956667.153,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.623,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956667.155,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956668.0,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.844,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956668.0,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956669.621,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.622,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956669.623,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956670.468,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.845,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956670.468,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956672.08,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.612,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956672.083,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956672.907,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.823,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956672.907,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956674.535,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.628,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956674.537,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956675.374,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.837,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956675.375,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956676.983,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.609,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956676.985,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956677.828,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.843,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956677.829,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956679.458,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.629,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956679.46,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956680.277,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 0.817,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956680.278,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956681.89,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 1.613,
+      "bytes": 9990,
+      "frameset": false
+    },
+    {
+      "t": 1796956681.892,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956684.932,
+      "event": "http",
+      "method": "GET",
+      "path": "/home.htm",
+      "status": 200,
+      "seconds": 3.04,
+      "bytes": 5315,
+      "frameset": false
+    },
+    {
+      "t": 1796956684.932,
+      "event": "watch",
+      "path": "/home.htm",
+      "power": "Cooling"
+    },
+    {
+      "t": 1796956690.574,
+      "event": "http",
+      "method": "GET",
+      "path": "/status.htm",
+      "status": 200,
+      "seconds": 5.642,
+      "bytes": 9948,
+      "frameset": false
+    },
+    {
+      "t": 1796956690.576,
+      "event": "watch",
+      "path": "/status.htm",
+      "power": "Standby"
+    }
+  ]
+}

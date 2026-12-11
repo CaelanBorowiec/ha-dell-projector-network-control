@@ -99,7 +99,7 @@ Current state is embedded as form field values:
 | `PJSTATE` | hidden | power state code | observed `1` while lamp on |
 | `PJSTATE2` | text | power state string | `Lamp ON `, `Standby`, `Warm up`, `Cooling`, `Power Saving` |
 | `DSP_SOURCE` | hidden | active source | `113`–`120` (see enums); `121` observed when no live source |
-| `ERRORSTA` | hidden | error state code | `0`/`0x55` = good (per page JS) |
+| `ERRORSTA` | hidden | error / status text | `0`/`0x55` = good (per page JS). Also observed: `Standby `, `Power Saving`, and a free-text network error. Not a reliable integer. |
 | `ERRORSTA2` | text | error state string | empty when OK |
 | `FREEZE0` | hidden | freeze state | observed empty |
 | `HIDE0` | hidden | blank screen state | `85` = hidden, `170` = visible |
@@ -120,11 +120,16 @@ Current state is embedded as form field values:
 `POST /tgi/status.tgi` with `Content-Type: application/x-www-form-urlencoded`
 and the `ATOP` cookie.
 
-**Important:** the firmware expects the *entire* form state plus the clicked
-submit button, exactly as a browser serializes `form1`. Always rebuild the full
-payload from a fresh `/status.htm` read, change only the field you intend to
-change, and add the submit button. Posting just the button (or stale values)
-risks resetting other settings.
+**Important:** send the full browser serialization of `form1` (every successful
+control, plus the clicked submit button, in document order). On the reference
+7609WU only the clicked button's field is applied; other fields in that post
+are ignored, so a slightly stale copy of the form does not write those
+settings back. A partial post is not safe: `Volume=20&btnVol=Submit` did change
+the volume, and it also changed brightness, contrast, and the video mode.
+
+Power commands are the exception that accepts a one-field body. From standby,
+`PowerOn=Power+ON+` alone turns the lamp on. Power off was reliable only as a
+full-form `PowerOff` post. See [Live checks](#live-checks-7609wu-firmware-m0r001).
 
 Submit buttons and their exact values (trailing spaces are significant — the
 firmware string-matches them):
@@ -189,6 +194,27 @@ stateadm=0&btn_secuadm=Submit
 Note: enable uses `Submit_admin`; disable uses `btn_secuadm` — different submit
 buttons. When enabling, the browser includes `snmp_pwdtable` in the same POST as
 `Submit_admin` (no separate `Submit_SNMP` in that capture).
+
+## Live checks (7609WU, firmware M0R001)
+
+Checked against a standby unit, then one lamp cycle, in December 2026.
+`tools/probe.py` saved the pages under `tests/fixtures/`.
+
+| Check | Result |
+|---|---|
+| Standby `/home.htm` | about 1.7s. Status text and lamp hours are here. |
+| Standby `/status.htm` | about 5.6s. No radio is `CHECKED`, no option is `SELECTED`. Brightness, contrast, and volume are `0`. A browser therefore omits `ecoMode`, `hide`, and `Aspect`, and submits the first option of each select (`PwSave=99`, `PrjMode=99`, `PrjSRC=0`, `VideoMode=99`). |
+| Lamp-on `/status.htm` | about 2s. Radios are checked and the real brightness, contrast, and volume are present. |
+| `PowerOn=Power+ON+` from standby | Accepted. Response is a 1606-byte "Please wait..." page (20s script). `/home.htm` reported `Lamp ON` about 5s after the post. No `Warm up` sample was caught. |
+| Full-form `PowerOff` while `Lamp ON` | Accepted. Same "Please wait..." page. `Cooling` within about 2s, then `Standby` after about 2 to 3.5 minutes. `/status.htm` keeps answering during cooling (about 1.6s) and still says `Cooling`. |
+| `PowerOff` while the firmware is busy | 1095-byte "System busy, please try again later." The lamp does not change. Retry after the current transition finishes. |
+| Full `btnVol` post with brightness raised by 5 and volume unchanged | Response is a fresh status page. Brightness stayed put. Volume and the other picture settings stayed put. |
+| `Volume=<n>&btnVol=Submit` only | Volume changed to `<n>`. Brightness, contrast, and video mode also changed (video mode landed on Custom). Do not send partial bodies. |
+| `Power Saving` | Separate from standby. Picture fields are real (radios checked). `PwSave` itself can be unselected. A later status post moved the unit to `Lamp ON`. |
+| Sessions | `GET /` issues a new `ATOP` cookie without invalidating older ones. A cookie was still accepted after 10 minutes. Occasionally the cookie is only visible to the client after the body is read; retry `GET /` once. |
+| Other ports | 23, 4352 (PJLink), 3629, and 10000 were closed. HTTP is the only control channel on this unit. |
+
+Polling implication: read `/status.htm` while the lamp is on or in power saving, and the cheaper `/home.htm` otherwise. During cooling, poll about every 10s. An optimistic "warming" / "cooling" label only has to cover the few seconds before the firmware's own text updates, not the whole two-minute cool-down.
 
 ## Value enums
 

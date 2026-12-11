@@ -1,0 +1,59 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+
+<head>
+<title>Untitled Document</title>
+<meta HTTP-EQUIV="Content-Type" CONTENT=
+"text/html; charset=ISO-8859-15">
+</head>
+<body BACKGROUND="/bg.gif" TEXT="#333333" LINK="#333333"
+      VLINK="#333333" ALINK="#333333" LEFTMARGIN="0" TOPMARGIN="0"
+      MARGINWIDTH="0" MARGINHEIGHT="0">
+<center>
+<form NAME="form1">
+<table WIDTH="333" BORDER="0" CELLPADDING="2" CELLSPACING="2">
+<tr>
+<td WIDTH="29" HEIGHT="23"></td>
+<td WIDTH="595">&nbsp;</td></tr>
+<tr>
+<td HEIGHT="23" WIDTH="29"></td>
+<td WIDTH="595">
+<table WIDTH="484" BORDER="0" CELLSPACING="0" CELLPADDING="0">
+<tr>
+<td HEIGHT="150" BGCOLOR="#0066CC" WIDTH="482">
+<div ALIGN="center"><b><font COLOR="#FFFFFF" FACE=
+"Arial, Helvetica, sans-serif" SIZE=
+"2">Please wait...</font></b></div></td></tr></table></td></tr>
+<tr>
+<td HEIGHT="291" WIDTH="29"></td>
+<td VALIGN="top" WIDTH="595">
+<hr ALIGN="center">
+<div ALIGN="center"><input TYPE="button" NAME="Back" VALUE=
+"Please wait...    " ONCLICK=
+"window.location='/status.htm'"></div></td></tr></table></form></center>
+<script LANGUAGE="javascript" TYPE="text/JavaScript">
+<!--
+var secs = 20;
+var wait = secs * 1000;
+document.form1.Back.disabled=true;
+
+for(i=1;i<=secs;i++) {
+ window.setTimeout("update(" + i + ")", i * 1000);
+}
+
+window.setTimeout("timer()", wait);
+function update(num) {
+ var str;
+ str = "Please wait...";
+ printnr = (wait/1000)-num;
+ document.form1.Back.value = str+"(" + printnr +")";
+}
+
+function timer() {
+ document.form1.Back.disabled=false;
+ document.form1.Back.click();
+}
+//-->
+</script>
+</body>
+</html>
