@@ -19,6 +19,8 @@ from .api import ProjectorState
 from .coordinator import DellProjectorConfigEntry, DellProjectorCoordinator
 from .entity import DellProjectorEntity
 
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class DellProjectorSensorDescription(SensorEntityDescription):

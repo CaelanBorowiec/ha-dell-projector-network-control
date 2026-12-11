@@ -26,6 +26,8 @@ from .const import (
 from .coordinator import DellProjectorConfigEntry, DellProjectorCoordinator
 from .entity import DellProjectorEntity
 
+PARALLEL_UPDATES = 1
+
 
 @dataclass(frozen=True, kw_only=True)
 class DellProjectorSelectDescription(SelectEntityDescription):
@@ -34,8 +36,11 @@ class DellProjectorSelectDescription(SelectEntityDescription):
     current_fn: Callable[[ProjectorState], int | None]
     code_map: dict[int, str]
     name_map: dict[str, int]
-    select_fn: Callable[[DellProjectorClient, int], Awaitable[None]]
-    requires_lamp_on: bool = False
+    select_fn: Callable[[DellProjectorClient, int], Awaitable[ProjectorState]]
+    options_fn: Callable[[ProjectorState], tuple[tuple[int, str], ...]]
+    requires_ready: bool = False
+    # Standby leaves these unset. Hide the entity instead of showing a placeholder.
+    requires_known: bool = False
 
 
 SELECTS: tuple[DellProjectorSelectDescription, ...] = (
@@ -45,8 +50,9 @@ SELECTS: tuple[DellProjectorSelectDescription, ...] = (
         current_fn=lambda state: state.source_code,
         code_map=SOURCE_CODES,
         name_map=SOURCE_NAMES_TO_CODES,
+        options_fn=lambda state: state.source_options,
         select_fn=lambda client, code: client.async_set_source(code),
-        requires_lamp_on=True,
+        requires_ready=True,
     ),
     DellProjectorSelectDescription(
         key="video_mode",
@@ -54,8 +60,9 @@ SELECTS: tuple[DellProjectorSelectDescription, ...] = (
         current_fn=lambda state: state.video_mode,
         code_map=VIDEO_MODE_CODES,
         name_map=VIDEO_MODE_NAMES_TO_CODES,
+        options_fn=lambda state: state.video_mode_options,
         select_fn=lambda client, code: client.async_set_video_mode(code),
-        requires_lamp_on=True,
+        requires_ready=True,
     ),
     DellProjectorSelectDescription(
         key="aspect_ratio",
@@ -63,8 +70,9 @@ SELECTS: tuple[DellProjectorSelectDescription, ...] = (
         current_fn=lambda state: state.aspect,
         code_map=ASPECT_CODES,
         name_map=ASPECT_NAMES_TO_CODES,
+        options_fn=lambda _state: (),
         select_fn=lambda client, code: client.async_set_aspect(code),
-        requires_lamp_on=True,
+        requires_ready=True,
     ),
     DellProjectorSelectDescription(
         key="projection_mode",
@@ -73,7 +81,9 @@ SELECTS: tuple[DellProjectorSelectDescription, ...] = (
         current_fn=lambda state: state.projection_mode,
         code_map=PROJECTION_MODE_CODES,
         name_map=PROJECTION_MODE_NAMES_TO_CODES,
+        options_fn=lambda state: state.projection_mode_options,
         select_fn=lambda client, code: client.async_set_projection_mode(code),
+        requires_known=True,
     ),
     DellProjectorSelectDescription(
         key="power_saving",
@@ -82,7 +92,9 @@ SELECTS: tuple[DellProjectorSelectDescription, ...] = (
         current_fn=lambda state: state.power_saving,
         code_map=POWER_SAVING_CODES,
         name_map=POWER_SAVING_NAMES_TO_CODES,
+        options_fn=lambda state: state.power_saving_options,
         select_fn=lambda client, code: client.async_set_power_saving(code),
+        requires_known=True,
     ),
 )
 
@@ -111,26 +123,52 @@ class DellProjectorSelect(DellProjectorEntity, SelectEntity):
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
-        self._requires_lamp_on = description.requires_lamp_on
-        self._attr_options = list(description.code_map.values())
+        self._requires_ready = description.requires_ready
 
     @property
     def available(self) -> bool:
         if not super().available:
             return False
-        code = self.entity_description.current_fn(self.coordinator.data)
-        # Standby placeholders (e.g. VideoMode=99) are not meaningful values.
-        return code is None or code in self.entity_description.code_map
+        if self.entity_description.requires_known:
+            return self.current_option is not None
+        return True
+
+    @property
+    def options(self) -> list[str]:
+        """Known names for the codes this projector's form actually offers."""
+        names: list[str] = []
+        for code, label in self.entity_description.options_fn(self.coordinator.data):
+            if code in self.entity_description.code_map:
+                names.append(self.entity_description.code_map[code])
+            elif label:
+                names.append(label)
+        return names or list(self.entity_description.code_map.values())
 
     @property
     def current_option(self) -> str | None:
         code = self.entity_description.current_fn(self.coordinator.data)
         if code is None:
             return None
-        return self.entity_description.code_map.get(code)
+        known = self.entity_description.code_map.get(code)
+        if known is not None:
+            return known
+        for offered, label in self.entity_description.options_fn(self.coordinator.data):
+            if offered == code and label:
+                return label
+        return None
 
     async def async_select_option(self, option: str) -> None:
-        code = self.entity_description.name_map[option]
-        await self.coordinator.async_send_command(
-            self.entity_description.select_fn(self.coordinator.client, code)
+        code = self.entity_description.name_map.get(option)
+        if code is None:
+            for offered, label in self.entity_description.options_fn(
+                self.coordinator.data
+            ):
+                if label == option:
+                    code = offered
+                    break
+        if code is None:
+            return
+        chosen = code
+        await self.coordinator.async_execute(
+            lambda client: self.entity_description.select_fn(client, chosen)
         )

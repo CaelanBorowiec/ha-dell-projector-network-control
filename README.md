@@ -65,8 +65,16 @@ Each projector becomes a device with the following entities:
 | Auto adjust | button | trigger source auto-adjustment |
 
 You can add as many projectors as you like, one config entry per unit. The
-integration polls each projector every 30 seconds and refreshes right away
-after you send a command.
+integration polls each projector every 60 seconds, and about every 10 seconds
+while the lamp is warming up or cooling down. A command's reply is the new
+state, so the entities update without an extra page fetch.
+
+Picture, source, and audio controls are unavailable while the projector is in
+standby, warming up, or cooling. Power saving still reports those controls,
+because the lamp is on. ECO mode, projection mode, and the power-saving
+timeout are hidden when the firmware has not selected a value (that is normal
+in standby). If several polls in a row fail, the device goes unavailable
+instead of sitting on a stale snapshot.
 
 If the projector has an admin password set, enter it during setup. The
 username is hardcoded to `administrator` in the firmware so you only need the
@@ -131,8 +139,10 @@ integration replays exactly what a browser would send, so read the protocol
 doc before changing any of the payload handling.
 
 Power state comes from the firmware's own status text. After turning the
-projector on or off it goes through "Warm up" or "Cooling" first, which you
-can watch in the Status sensor.
+projector off it reports "Cooling" for a couple of minutes before "Standby".
+Turning it on usually reaches "Lamp ON" within a few seconds; "Power Saving"
+is a lit state of its own, not standby. Watch the Status sensor for the
+firmware's wording.
 
 The projector password is limited to 4 characters by the firmware and the
 login uses unsalted MD5. Treat it as a convenience lock, not real security.

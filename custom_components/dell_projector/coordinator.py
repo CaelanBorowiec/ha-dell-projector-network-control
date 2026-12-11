@@ -3,20 +3,30 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
+    CONTROLS_READY,
     DellProjectorAuthError,
+    DellProjectorBusyError,
     DellProjectorClient,
     DellProjectorError,
+    PowerState,
     ProjectorState,
 )
-from .const import DEFAULT_SCAN_INTERVAL_SECONDS, DOMAIN, HOME_REFRESH_EVERY_N_POLLS
+from .const import (
+    DEFAULT_SCAN_INTERVAL_SECONDS,
+    DOMAIN,
+    FAST_SCAN_INTERVAL_SECONDS,
+    HOME_REFRESH_EVERY_N_POLLS,
+    POLL_FAILURES_BEFORE_UNAVAILABLE,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,7 +34,7 @@ type DellProjectorConfigEntry = ConfigEntry[DellProjectorCoordinator]
 
 
 class DellProjectorCoordinator(DataUpdateCoordinator[ProjectorState]):
-    """Polls home.htm + status.htm and exposes the parsed state."""
+    """Poll the projector and publish command results without a second fetch."""
 
     config_entry: DellProjectorConfigEntry
 
@@ -43,35 +53,77 @@ class DellProjectorCoordinator(DataUpdateCoordinator[ProjectorState]):
         )
         self.client = client
         self._poll_count = 0
+        self._failures = 0
 
     async def _async_update_data(self) -> ProjectorState:
         self._poll_count += 1
-        refresh_home = (
-            self._poll_count == 1 or self._poll_count % HOME_REFRESH_EVERY_N_POLLS == 0
+        # The client's first poll already reads both pages. Later, refresh the
+        # slow identity page only occasionally, and only while it is worth it.
+        identity = self.data is not None and (
+            self.data.power_state in CONTROLS_READY
+            and self._poll_count % HOME_REFRESH_EVERY_N_POLLS == 0
         )
         try:
-            return await self.client.async_get_state(refresh_home=refresh_home)
+            state = await self.client.async_poll(identity=identity)
         except DellProjectorAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DellProjectorError as err:
-            if self.client.last_state is not None:
+            self._failures += 1
+            if (
+                self.data is not None
+                and self._failures < POLL_FAILURES_BEFORE_UNAVAILABLE
+            ):
                 _LOGGER.debug(
-                    "Poll failed for %s, keeping last state: %s",
+                    "Poll failed for %s (%s/%s), keeping last state: %s",
                     self.client.host,
+                    self._failures,
+                    POLL_FAILURES_BEFORE_UNAVAILABLE,
                     err,
                 )
-                return self.client.last_state
+                return self.data
             raise UpdateFailed(str(err)) from err
+        self._failures = 0
+        self._set_interval(state)
+        return state
 
-    async def async_send_command(self, coro, *, skip_refresh: bool = False) -> None:
-        """Run a client command coroutine, then refresh state."""
+    def _set_interval(self, state: ProjectorState) -> None:
+        fast = (
+            state.power_state
+            in {
+                PowerState.WARMING_UP,
+                PowerState.COOLING,
+            }
+            or self.client.transition_pending
+        )
+        interval = timedelta(
+            seconds=FAST_SCAN_INTERVAL_SECONDS
+            if fast
+            else DEFAULT_SCAN_INTERVAL_SECONDS
+        )
+        if self.update_interval != interval:
+            self.update_interval = interval
+
+    async def async_execute(
+        self,
+        action: Callable[[DellProjectorClient], Awaitable[ProjectorState]],
+    ) -> None:
+        """Run a client action and publish the state it returns."""
         try:
-            await coro
+            state = await action(self.client)
         except DellProjectorAuthError as err:
+            self.config_entry.async_start_reauth(self.hass)
             raise ConfigEntryAuthFailed(str(err)) from err
-        if skip_refresh and self.client.last_state is not None:
-            state = self.client.apply_power_hold_overlay(self.client.last_state)
-            self.client.last_state = state
-            self.async_set_updated_data(state)
-            return
-        await self.async_request_refresh()
+        except DellProjectorBusyError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="projector_busy",
+            ) from err
+        except DellProjectorError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        self._failures = 0
+        self._set_interval(state)
+        self.async_set_updated_data(state)

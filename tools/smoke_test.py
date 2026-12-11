@@ -15,15 +15,18 @@ import argparse
 import asyncio
 import json
 import sys
+import types
 from pathlib import Path
 
 import aiohttp
 
-sys.path.insert(
-    0, str(Path(__file__).resolve().parents[1] / "custom_components" / "dell_projector")
-)
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "dell_projector"
+_dell = types.ModuleType("dell_projector")
+_dell.__path__ = [str(_PKG)]
+_dell.__package__ = "dell_projector"
+sys.modules.setdefault("dell_projector", _dell)
 
-from api import DellProjectorClient, state_as_dict
+from dell_projector.api import DellProjectorClient, state_as_dict  # noqa: E402
 
 
 async def main() -> int:
@@ -41,7 +44,7 @@ async def main() -> int:
         client = DellProjectorClient(args.host, session, password=args.password)
 
         print(f"== Validating projector at {args.host} ==")
-        state = await client.async_validate()
+        state = await client.async_poll(identity=True)
         print(json.dumps(state_as_dict(state), indent=2))
 
         problems: list[str] = []
@@ -58,8 +61,7 @@ async def main() -> int:
                 problems.append("volume not parsed; skipping command test")
             else:
                 print(f"== Command test: re-submitting volume {volume} ==")
-                await client.async_set_volume(volume)
-                state2 = await client.async_get_state()
+                state2 = await client.async_set_volume(volume)
                 print(f"Volume after command: {state2.volume}")
                 if state2.volume != volume:
                     problems.append(

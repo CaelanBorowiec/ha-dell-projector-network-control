@@ -9,6 +9,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .coordinator import DellProjectorConfigEntry, DellProjectorCoordinator
 from .entity import DellProjectorEntity
 
+PARALLEL_UPDATES = 1
+
 AUTO_ADJUST = ButtonEntityDescription(
     key="auto_adjust",
     translation_key="auto_adjust",
@@ -32,8 +34,7 @@ class DellProjectorAutoAdjustButton(DellProjectorEntity, ButtonEntity):
 
     def __init__(self, coordinator: DellProjectorCoordinator) -> None:
         super().__init__(coordinator, AUTO_ADJUST.key)
+        self._requires_ready = True
 
     async def async_press(self) -> None:
-        await self.coordinator.async_send_command(
-            self.coordinator.client.async_auto_adjust()
-        )
+        await self.coordinator.async_execute(lambda client: client.async_auto_adjust())

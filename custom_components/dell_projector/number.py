@@ -25,14 +25,15 @@ from .const import (
 from .coordinator import DellProjectorConfigEntry, DellProjectorCoordinator
 from .entity import DellProjectorEntity
 
+PARALLEL_UPDATES = 1
+
 
 @dataclass(frozen=True, kw_only=True)
 class DellProjectorNumberDescription(NumberEntityDescription):
     """Describes a Dell projector number."""
 
     value_fn: Callable[[ProjectorState], int | None]
-    set_fn: Callable[[DellProjectorClient, int], Awaitable[None]]
-    requires_lamp_on: bool = False
+    set_fn: Callable[[DellProjectorClient, int], Awaitable[ProjectorState]]
 
 
 NUMBERS: tuple[DellProjectorNumberDescription, ...] = (
@@ -45,7 +46,6 @@ NUMBERS: tuple[DellProjectorNumberDescription, ...] = (
         mode=NumberMode.SLIDER,
         value_fn=lambda state: state.brightness,
         set_fn=lambda client, value: client.async_set_brightness(value),
-        requires_lamp_on=True,
     ),
     DellProjectorNumberDescription(
         key="contrast",
@@ -56,7 +56,6 @@ NUMBERS: tuple[DellProjectorNumberDescription, ...] = (
         mode=NumberMode.SLIDER,
         value_fn=lambda state: state.contrast,
         set_fn=lambda client, value: client.async_set_contrast(value),
-        requires_lamp_on=True,
     ),
     DellProjectorNumberDescription(
         key="volume",
@@ -67,7 +66,6 @@ NUMBERS: tuple[DellProjectorNumberDescription, ...] = (
         mode=NumberMode.SLIDER,
         value_fn=lambda state: state.volume,
         set_fn=lambda client, value: client.async_set_volume(value),
-        requires_lamp_on=True,
     ),
 )
 
@@ -96,13 +94,14 @@ class DellProjectorNumber(DellProjectorEntity, NumberEntity):
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
-        self._requires_lamp_on = description.requires_lamp_on
+        self._requires_ready = True
 
     @property
     def native_value(self) -> int | None:
         return self.entity_description.value_fn(self.coordinator.data)
 
     async def async_set_native_value(self, value: float) -> None:
-        await self.coordinator.async_send_command(
-            self.entity_description.set_fn(self.coordinator.client, int(value))
+        chosen = int(value)
+        await self.coordinator.async_execute(
+            lambda client: self.entity_description.set_fn(client, chosen)
         )

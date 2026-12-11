@@ -5,10 +5,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+import aiohttp
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
-from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
@@ -41,10 +41,14 @@ class DellProjectorConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovered_host: str | None = None
 
     async def _async_validate(self, host: str, password: str | None) -> ProjectorState:
-        client = DellProjectorClient(
-            host, async_create_clientsession(self.hass), password=password
-        )
-        return await client.async_validate()
+        # Short-lived session, closed here. The shared HA session is not used:
+        # aiohttp drops cookies for bare IP hosts, and this flow must not leak
+        # a session per attempt.
+        async with aiohttp.ClientSession(
+            cookie_jar=aiohttp.DummyCookieJar()
+        ) as session:
+            client = DellProjectorClient(host, session, password=password)
+            return await client.async_poll(identity=True)
 
     @staticmethod
     def _title(state: ProjectorState) -> str:

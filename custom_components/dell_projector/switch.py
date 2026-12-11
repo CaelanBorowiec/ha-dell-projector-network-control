@@ -17,16 +17,19 @@ from .api import DellProjectorClient, ProjectorState
 from .coordinator import DellProjectorConfigEntry, DellProjectorCoordinator
 from .entity import DellProjectorEntity
 
+PARALLEL_UPDATES = 1
+
 
 @dataclass(frozen=True, kw_only=True)
 class DellProjectorSwitchDescription(SwitchEntityDescription):
     """Describes a Dell projector switch."""
 
     is_on_fn: Callable[[ProjectorState], bool | None]
-    turn_on_fn: Callable[[DellProjectorClient], Awaitable[None]]
-    turn_off_fn: Callable[[DellProjectorClient], Awaitable[None]]
-    skip_refresh: bool = False
-    requires_lamp_on: bool = False
+    turn_on_fn: Callable[[DellProjectorClient], Awaitable[ProjectorState]]
+    turn_off_fn: Callable[[DellProjectorClient], Awaitable[ProjectorState]]
+    requires_ready: bool = False
+    # Unavailable while the firmware has no real value (standby placeholders).
+    requires_known: bool = False
 
 
 SWITCHES: tuple[DellProjectorSwitchDescription, ...] = (
@@ -35,9 +38,8 @@ SWITCHES: tuple[DellProjectorSwitchDescription, ...] = (
         translation_key="power",
         device_class=SwitchDeviceClass.SWITCH,
         is_on_fn=lambda state: state.is_on,
-        turn_on_fn=lambda client: client.async_power_on(),
-        turn_off_fn=lambda client: client.async_power_off(),
-        skip_refresh=True,
+        turn_on_fn=lambda client: client.async_power(True),
+        turn_off_fn=lambda client: client.async_power(False),
     ),
     DellProjectorSwitchDescription(
         key="blank_screen",
@@ -46,8 +48,7 @@ SWITCHES: tuple[DellProjectorSwitchDescription, ...] = (
         is_on_fn=lambda state: state.blank_screen,
         turn_on_fn=lambda client: client.async_set_blank_screen(True),
         turn_off_fn=lambda client: client.async_set_blank_screen(False),
-        skip_refresh=True,
-        requires_lamp_on=True,
+        requires_ready=True,
     ),
     DellProjectorSwitchDescription(
         key="eco_mode",
@@ -56,6 +57,7 @@ SWITCHES: tuple[DellProjectorSwitchDescription, ...] = (
         is_on_fn=lambda state: state.eco_mode,
         turn_on_fn=lambda client: client.async_set_eco_mode(True),
         turn_off_fn=lambda client: client.async_set_eco_mode(False),
+        requires_known=True,
     ),
 )
 
@@ -84,20 +86,22 @@ class DellProjectorSwitch(DellProjectorEntity, SwitchEntity):
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
-        self._requires_lamp_on = description.requires_lamp_on
+        self._requires_ready = description.requires_ready
+
+    @property
+    def available(self) -> bool:
+        if not super().available:
+            return False
+        if self.entity_description.requires_known:
+            return self.is_on is not None
+        return True
 
     @property
     def is_on(self) -> bool | None:
         return self.entity_description.is_on_fn(self.coordinator.data)
 
-    async def async_turn_on(self, **kwargs) -> None:
-        await self.coordinator.async_send_command(
-            self.entity_description.turn_on_fn(self.coordinator.client),
-            skip_refresh=self.entity_description.skip_refresh,
-        )
+    async def async_turn_on(self, **kwargs: object) -> None:
+        await self.coordinator.async_execute(self.entity_description.turn_on_fn)
 
-    async def async_turn_off(self, **kwargs) -> None:
-        await self.coordinator.async_send_command(
-            self.entity_description.turn_off_fn(self.coordinator.client),
-            skip_refresh=self.entity_description.skip_refresh,
-        )
+    async def async_turn_off(self, **kwargs: object) -> None:
+        await self.coordinator.async_execute(self.entity_description.turn_off_fn)

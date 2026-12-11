@@ -74,5 +74,13 @@
     "button": {
       "auto_adjust": { "name": "Auto adjust" }
     }
+  },
+  "exceptions": {
+    "projector_busy": {
+      "message": "The projector is warming up, cooling down, or busy with another command."
+    },
+    "command_failed": {
+      "message": "The projector did not accept the command: {error}"
+    }
   }
 }

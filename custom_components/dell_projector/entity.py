@@ -17,7 +17,9 @@ class DellProjectorEntity(CoordinatorEntity[DellProjectorCoordinator]):
     """Base entity tied to one projector."""
 
     _attr_has_entity_name = True
-    _requires_lamp_on: bool = False
+    # Picture and audio controls are meaningful only once the lamp is on
+    # (including power saving). Warm-up and cooling are not.
+    _requires_ready: bool = False
 
     def __init__(self, coordinator: DellProjectorCoordinator, key: str) -> None:
         super().__init__(coordinator)
@@ -43,7 +45,7 @@ class DellProjectorEntity(CoordinatorEntity[DellProjectorCoordinator]):
 
     @property
     def available(self) -> bool:
-        """Runtime controls are inactive while the lamp is off."""
-        if self._requires_lamp_on and not self.coordinator.data.is_on:
+        """Picture controls are inactive until the lamp is actually on."""
+        if self._requires_ready and not self.coordinator.data.controls_ready:
             return False
         return super().available

@@ -8,11 +8,18 @@ MANUFACTURER = "Dell"
 DEFAULT_MODEL = "Projector"
 
 # The projector web server is single-threaded; polling too aggressively causes
-# multi-second (or minute-long) timeouts that make the UI feel laggy.
+# multi-second timeouts. Steady-state polls stay slow. Warm-up and cooling
+# are reported by the firmware and finish on their own, so those polls are
+# only fast enough to notice the change.
 DEFAULT_SCAN_INTERVAL_SECONDS = 60
+FAST_SCAN_INTERVAL_SECONDS = 10
 
 # Re-fetch /home.htm (static identity fields) every N coordinator polls.
 HOME_REFRESH_EVERY_N_POLLS = 15
+
+# Keep the last good snapshot for a few failed polls, then mark the device
+# unavailable so an outage is visible.
+POLL_FAILURES_BEFORE_UNAVAILABLE = 3
 
 CONF_NOTE_USERNAME = "administrator"  # firmware-fixed, informational only
 
@@ -71,14 +78,6 @@ POWER_SAVING_CODES: dict[int, str] = {
 POWER_SAVING_NAMES_TO_CODES: dict[str, int] = {
     v: k for k, v in POWER_SAVING_CODES.items()
 }
-
-# --- ECO mode (ecoMode radio) -------------------------------------------------
-ECO_MODE_ON = 27  # "ECO Mode"
-ECO_MODE_OFF = 28  # "Full Power"
-
-# --- Blank screen (hide radio / HIDE0 hidden field) ---------------------------
-HIDE_ON = 85
-HIDE_OFF = 170
 
 # Brightness / contrast 0-100, volume 0-20
 BRIGHTNESS_MIN, BRIGHTNESS_MAX = 0, 100

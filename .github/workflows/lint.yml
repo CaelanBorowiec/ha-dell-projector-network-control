@@ -22,7 +22,7 @@ jobs:
         run: pip install ruff
 
       - name: Ruff check
-        run: ruff check custom_components tools
+        run: ruff check custom_components tools tests
 
       - name: Ruff format check
-        run: ruff format --check custom_components tools
+        run: ruff format --check custom_components tools tests
