@@ -263,14 +263,32 @@ Behavior to allow for:
   power state is useful then.
 - A request for many objects in standby keeps the agent busy, and the web server
   did not answer until it finished.
-- Switching from DisplayPort back to HDMI-A took about 4s to show in the source
-  object.
+- Switching from DisplayPort back to HDMI-A usually took about 3.5s to show in
+  the source object.
+- A setting written just after a source change can be lost. Twice, brightness
+  read back over SNMP as the new value while the web page kept the old one. The
+  client now waits until 5s after a source change. That wait has not been
+  tested on a projector.
 
 | Request, lamp on | Median |
 |---|---|
 | Read one object | 0.30s |
 | Read five objects | 1.0s |
 | Write one object | 0.52s |
+
+`tools/smoke_test.py --roundtrip` changes each setting 20 times and checks the
+web page. In the last run 139 of 140 changes were there; the other was the lost
+brightness change described above. Times include reading the value back:
+
+| Command | Median |
+|---|---|
+| ECO mode | 0.73s |
+| Aspect | 0.75s |
+| Contrast | 0.84s |
+| Volume | 0.89s |
+| Brightness | 0.95s |
+| Blank screen | 1.07s |
+| Source | 1.1s to DisplayPort without a signal, 3.5s to HDMI-A |
 
 The web server sometimes never answers a request, with or without SNMP traffic
 from the same client. The next request usually works, so the client gives up on a
