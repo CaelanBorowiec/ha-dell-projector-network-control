@@ -84,7 +84,7 @@ class FakeSnmp:
         self.read_community = "public"
         self.write_community = "private"
         self.sets: list[tuple[str, int]] = []
-        self.gets = 0
+        self.gets: list[list[str]] = []
         self._transport: asyncio.DatagramTransport | None = None
         self.port = 0
 
@@ -125,7 +125,7 @@ class FakeSnmp:
             return build_response(request_id, echoed)
         if community != self.read_community:
             return None
-        self.gets += 1
+        self.gets.append([oid for oid, _value in pairs])
         if kind == GET_NEXT:
             oid = pairs[0][0]
             nxt = self._next(oid)

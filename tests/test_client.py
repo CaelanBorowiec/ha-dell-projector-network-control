@@ -17,9 +17,11 @@ from dell_projector.api import (
 )
 from dell_projector.snmp import (
     OID_BRIGHTNESS,
+    OID_LAMP_HOURS,
     OID_POWER,
     OID_POWER_REQUEST,
     OID_SOURCE,
+    OID_VOLUME,
     POWER_COOLING,
     POWER_OFF,
 )
@@ -373,18 +375,40 @@ async def _open_with_snmp(
     return client, runner
 
 
-async def test_snmp_poll_reads_the_agent_once_and_skips_the_pages() -> None:
+async def test_snmp_poll_skips_the_pages() -> None:
     fake = FakeProjector()
     agent = FakeSnmp()
     client, runner = await _open_with_snmp(fake, agent)
     try:
-        agent.gets = 0
+        agent.gets.clear()
         agent.values[OID_SOURCE] = 6
         state = await client.async_poll()
         assert state.source_code == 118
         assert state.brightness == 67
-        assert agent.gets == 1
+        assert len(agent.gets) == 2
         assert fake.log == []
+    finally:
+        await client.async_close()
+        await runner.cleanup()
+        agent.close()
+
+
+async def test_standby_poll_reads_only_the_power_state() -> None:
+    fake = FakeProjector()
+    agent = FakeSnmp()
+    client, runner = await _open_with_snmp(fake, agent)
+    try:
+        # What the 7609WU reports in standby.
+        agent.values[OID_POWER] = POWER_OFF
+        agent.values[OID_LAMP_HOURS] = 0
+        agent.values[OID_VOLUME] = 0
+        agent.gets.clear()
+        fake.home = (FIXTURES / "home_standby.htm").read_text(encoding="utf-8")
+        state = await client.async_poll()
+        assert agent.gets == [[OID_POWER]]
+        assert state.power_state is PowerState.STANDBY
+        assert state.lamp_hours
+        assert state.volume is None
     finally:
         await client.async_close()
         await runner.cleanup()

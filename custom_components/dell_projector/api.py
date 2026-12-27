@@ -88,8 +88,9 @@ _SELECT_PLACEHOLDERS: dict[str, frozenset[str]] = {
     "VideoMode": frozenset({"99"}),
 }
 _SOURCE_CODES = range(113, 121)
-_SNMP_LIVE = {
-    "power": OID_POWER,
+# Polled only while the lamp is on. In standby each object takes about 1.3s
+# and holds a placeholder, such as 0 lamp hours.
+_SNMP_LAMP_ON = {
     "source": OID_SOURCE,
     "mute": OID_VIDEO_MUTE,
     "volume": OID_VOLUME,
@@ -649,37 +650,41 @@ class DellProjectorClient:
 
     async def _read_snmp_live(self) -> dict[str, int] | None:
         """Read the values that are polled over SNMP, or None if it is silent."""
+        live = await self._snmp_integers({"power": OID_POWER})
+        if live is not None and live["power"] in {POWER_ON, POWER_LOW}:
+            lamp_on = await self._snmp_integers(_SNMP_LAMP_ON)
+            live = None if lamp_on is None else live | lamp_on
+        if live is None:
+            self._snmp_lost()
+        return live
+
+    async def _snmp_integers(self, objects: dict[str, str]) -> dict[str, int] | None:
         for _attempt in range(2):
             try:
-                values = await self._snmp.get(list(_SNMP_LIVE.values()))
+                values = await self._snmp.get(list(objects.values()))
             except SnmpTimeout:
                 continue
             except SnmpError:
-                break
-            live = {
-                name: value
-                for name, value in zip(_SNMP_LIVE, values, strict=True)
-                if isinstance(value, int)
-            }
-            if len(live) == len(_SNMP_LIVE):
-                return live
-            break
-        self._snmp_lost()
+                return None
+            integers = [value for value in values if isinstance(value, int)]
+            if len(integers) != len(objects):
+                return None
+            return dict(zip(objects, integers, strict=True))
         return None
 
     def _apply_snmp(
         self, state: ProjectorState, live: dict[str, int]
     ) -> ProjectorState:
         power_state, power_status = _power_from_snmp(live["power"], state)
-        ready = power_state in CONTROLS_READY
+        state = replace(state, power_state=power_state, power_status=power_status)
+        if "source" not in live:
+            return replace(state, source_code=None, blank_screen=None, volume=None)
         return replace(
             state,
-            power_state=power_state,
-            power_status=power_status,
-            lamp_hours=live["hours"] if live["hours"] >= 0 else state.lamp_hours,
-            source_code=source_to_http(live["source"]) if ready else None,
-            blank_screen=live["mute"] == MUTED if ready else None,
-            volume=volume_to_http(live["volume"]) if ready else None,
+            lamp_hours=live["hours"],
+            source_code=source_to_http(live["source"]),
+            blank_screen=live["mute"] == MUTED,
+            volume=volume_to_http(live["volume"]),
         )
 
     @property

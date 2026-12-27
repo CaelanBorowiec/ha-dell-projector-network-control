@@ -7,8 +7,8 @@ Runs against a live projector without Home Assistant:
 By default only reads state. With --command it re-submits the current volume.
 --roundtrip changes each SNMP-backed setting and checks the web page.
 --cycles turns the lamp off and on. --poll-on and --poll-standby keep polling
-for the given number of seconds. Settings changed by those flags are restored
-before the script exits.
+for the given number of seconds. The settings and the lamp are put back
+afterwards.
 """
 
 from __future__ import annotations
@@ -42,6 +42,7 @@ from dell_projector.api import (  # noqa: E402
 )
 from dell_projector.html_form import HtmlForm  # noqa: E402
 
+STANDBY = frozenset({PowerState.STANDBY})
 ROUNDTRIP_COUNT = 20
 COMMAND_MEDIAN_LIMIT = 1.0
 
@@ -135,44 +136,41 @@ async def _roundtrip(client: DellProjectorClient, problems: list[str]) -> None:
 
 
 async def _wait_for(
-    client: DellProjectorClient, wanted: set[PowerState], timeout: float
-) -> ProjectorState:
-    deadline = time.monotonic() + timeout
-    state = await client.async_poll()
-    while state.power_state not in wanted and time.monotonic() < deadline:
-        await asyncio.sleep(2)
+    client: DellProjectorClient, wanted: frozenset[PowerState], timeout: float
+) -> bool:
+    """Poll until the lamp reaches a wanted state, printing each change."""
+    started = time.monotonic()
+    shown = None
+    while time.monotonic() - started < timeout:
         state = await client.async_poll()
-        print(f"  {state.power_status} ({state.power_state.value})")
-    return state
+        if state.power_status != shown:
+            shown = state.power_status
+            print(f"  {time.monotonic() - started:5.0f}s  {shown}")
+        if state.power_state in wanted:
+            return True
+        await asyncio.sleep(2)
+    return False
 
 
-async def _cycles(client: DellProjectorClient, count: int, problems: list[str]) -> None:
-    print(f"== {count} lamp cycles ==")
+async def _lamp(client: DellProjectorClient, on: bool, problems: list[str]) -> bool:
+    print(f"  turning the lamp {'on' if on else 'off'}")
+    await client.async_power(on)
+    # Cooling has taken more than 4 minutes.
+    reached = await _wait_for(client, CONTROLS_READY if on else STANDBY, 420)
+    if not reached:
+        _problem(problems, f"the lamp did not turn {'on' if on else 'off'}")
+    elif not client.snmp_active:
+        _problem(problems, "SNMP stopped answering during the lamp change")
+    return reached
+
+
+async def _cycles(client: DellProjectorClient, count: int, problems: list[str]) -> bool:
     for index in range(count):
-        print(f" cycle {index + 1}")
-        state = await client.async_poll(identity=True)
-        if state.power_state is PowerState.STANDBY:
-            await client.async_power(True)
-            state = await _wait_for(
-                client, {PowerState.ON, PowerState.POWER_SAVING}, 90
-            )
-        if state.power_state not in {PowerState.ON, PowerState.POWER_SAVING}:
-            _problem(problems, f"cycle {index + 1}: lamp did not turn on")
-            return
-        await client.async_power(False)
-        state = await _wait_for(client, {PowerState.COOLING, PowerState.STANDBY}, 30)
-        if state.power_state not in {PowerState.COOLING, PowerState.STANDBY}:
-            _problem(problems, f"cycle {index + 1}: lamp did not start cooling")
-            return
-        state = await _wait_for(client, {PowerState.STANDBY}, 240)
-        if state.power_state is not PowerState.STANDBY:
-            _problem(problems, f"cycle {index + 1}: lamp did not reach standby")
-            return
-        await client.async_power(True)
-        state = await _wait_for(client, {PowerState.ON, PowerState.POWER_SAVING}, 90)
-        if state.power_state not in {PowerState.ON, PowerState.POWER_SAVING}:
-            _problem(problems, f"cycle {index + 1}: lamp did not turn back on")
-            return
+        print(f"== Lamp cycle {index + 1} of {count} ==")
+        for on in (False, True):
+            if not await _lamp(client, on, problems):
+                return False
+    return True
 
 
 async def _poll_for(
@@ -218,6 +216,23 @@ async def _poll_for(
             )
 
 
+async def _live_tests(
+    client: DellProjectorClient, args: argparse.Namespace, problems: list[str]
+) -> None:
+    needs_lamp = args.roundtrip or args.cycles or args.poll_on
+    state = await client.async_poll()
+    if needs_lamp and not state.is_on and not await _lamp(client, True, problems):
+        return
+    if args.roundtrip:
+        await _roundtrip(client, problems)
+    if args.cycles and not await _cycles(client, args.cycles, problems):
+        return
+    if args.poll_on:
+        await _poll_for(client, args.poll_on, CONTROLS_READY, problems)
+    if args.poll_standby and await _lamp(client, False, problems):
+        await _poll_for(client, args.poll_standby, STANDBY, problems)
+
+
 async def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host")
@@ -245,7 +260,7 @@ async def main() -> int:
         "--poll-standby",
         type=float,
         default=0,
-        help="seconds to poll in standby, then turn the lamp back on",
+        help="seconds to poll in standby",
     )
     args = parser.parse_args()
 
@@ -278,23 +293,13 @@ async def main() -> int:
                             f"volume changed unexpectedly: {volume} -> {state2.volume}"
                         )
 
-            if args.roundtrip:
-                await _roundtrip(client, problems)
-            if args.cycles:
-                await _cycles(client, args.cycles, problems)
-            if args.poll_on:
-                await _poll_for(client, args.poll_on, CONTROLS_READY, problems)
-            if args.poll_standby:
-                await client.async_power(False)
-                await _wait_for(client, {PowerState.STANDBY}, 240)
-                await _poll_for(
-                    client,
-                    args.poll_standby,
-                    frozenset({PowerState.STANDBY}),
-                    problems,
-                )
-                await client.async_power(True)
-                await _wait_for(client, {PowerState.ON, PowerState.POWER_SAVING}, 90)
+            started_on = state.is_on
+            try:
+                await _live_tests(client, args, problems)
+            finally:
+                state = await client.async_poll()
+                if state.is_on != started_on:
+                    await _lamp(client, started_on, problems)
 
             if problems:
                 print("FAILURES:")
