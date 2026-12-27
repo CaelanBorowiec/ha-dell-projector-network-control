@@ -40,6 +40,10 @@ def render_form(fields: dict[str, str]) -> str:
         parts.append(
             f'<input type="hidden" name="{name}" value="{fields.get(name, "")}">'
         )
+    parts.append(
+        '<select name="PrjSRC"><option value="0" selected>Select</option>'
+        '<option value="118">DisplayPort</option></select>'
+    )
     for value in ("28", "27"):
         checked = " checked" if fields.get("ecoMode") == value else ""
         parts.append(f'<input type="radio" name="ecoMode" value="{value}"{checked}>')
@@ -48,6 +52,7 @@ def render_form(fields: dict[str, str]) -> str:
         ("PowerOff", "Power OFF "),
         ("btnVol", "Submit"),
         ("btnBright", "Submit "),
+        ("btnSource", "Submit "),
     ):
         parts.append(f'<input type="submit" name="{name}" value="{label}">')
     parts.append("</form></html>")
@@ -68,6 +73,7 @@ class FakeProjector:
         self.delay = 0.0
         self.hang_posts = False
         self.fail_reads = False
+        self.stall_next = False
         self.post_reply: str | None = None
         self._authed: set[str] = set()
 
@@ -77,7 +83,7 @@ class FakeProjector:
         return application
 
     async def start(self) -> tuple[web.AppRunner, int]:
-        runner = web.AppRunner(self.app())
+        runner = web.AppRunner(self.app(), shutdown_timeout=0.1)
         await runner.setup()
         site = web.TCPSite(runner, "127.0.0.1", 0)
         await site.start()
@@ -95,6 +101,9 @@ class FakeProjector:
     async def _handle(self, request: web.Request) -> web.StreamResponse:
         path = "/" + request.match_info["path"]
         self.log.append((request.method, path))
+        if self.stall_next:
+            self.stall_next = False
+            await asyncio.sleep(5)
         if self.fail_reads and request.method == "GET" and path != "/":
             await asyncio.sleep(30)
         if request.method == "POST" and self.hang_posts:
