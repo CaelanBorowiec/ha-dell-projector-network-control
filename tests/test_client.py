@@ -432,6 +432,24 @@ async def test_lamp_change_over_snmp_reads_the_page() -> None:
         agent.close()
 
 
+async def test_stale_home_page_does_not_hide_the_end_of_cooling() -> None:
+    fake = FakeProjector()
+    _lamp_on(fake)
+    _session, client, runner = await _open(fake)
+    try:
+        await client.async_poll()
+        fake.fields["PJSTATE2"] = "Cooling "
+        fake.home = fake.home.replace(">Power Saving ", ">Cooling ")
+        state = await client.async_poll()
+        assert state.power_state is PowerState.COOLING
+        fake.fields["PJSTATE2"] = "Standby "
+        state = await client.async_poll()
+        assert state.power_state is PowerState.STANDBY
+    finally:
+        await client.async_close()
+        await runner.cleanup()
+
+
 async def test_page_wins_when_snmp_disagrees_about_the_lamp() -> None:
     fake = FakeProjector()
     agent = FakeSnmp()

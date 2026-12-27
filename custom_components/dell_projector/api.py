@@ -880,21 +880,23 @@ class DellProjectorClient:
         """Read the projector.
 
         The first call, and any call with ``identity=True``, fetches both
-        pages. Later calls fetch ``/status.htm`` only while the lamp is on or
-        in power saving, and the cheaper ``/home.htm`` otherwise. While SNMP
+        pages. Later calls fetch the cheaper ``/home.htm`` while the lamp is
+        off, and ``/status.htm`` while it is on or cooling. While SNMP
         is in use the pages are read once a minute and when the lamp changes
         state. A page that was just read wins, because SNMP can be seconds
         behind it after a power command.
         """
         async with self._lock:
             live = await self._read_snmp_live() if self._snmp_supported else None
+            changed = False
             if live is not None and self._state is not None and not identity:
                 state = self._apply_transition(self._apply_snmp(self._state, live))
+                changed = state.power_state != self._state.power_state
                 page_due = time.monotonic() - self._last_http >= HTTP_REFRESH_SECONDS
-                if not page_due and state.power_state == self._state.power_state:
+                if not page_due and not changed:
                     return self._remember(state)
             try:
-                state = await self._read_pages(identity=identity)
+                state = await self._read_pages(identity=identity, changed=changed)
             except DellProjectorConnectionError as err:
                 if live is None or self._state is None:
                     raise
@@ -905,12 +907,16 @@ class DellProjectorClient:
                 await self._detect_snmp()
             return self._remember(state)
 
-    async def _read_pages(self, *, identity: bool) -> ProjectorState:
+    async def _read_pages(
+        self, *, identity: bool = False, changed: bool = False
+    ) -> ProjectorState:
         if self._state is None or identity:
             home = await self._request("GET", "/home.htm")
             status = await self._request("GET", "/status.htm")
             return self._from_pages(home, status)
-        if self._state.power_state in CONTROLS_READY:
+        # /home.htm goes on saying Cooling until /status.htm is read.
+        lit_or_cooling = CONTROLS_READY | {PowerState.COOLING}
+        if changed or self._state.power_state in lit_or_cooling:
             status = await self._request("GET", "/status.htm")
             return self._from_pages(None, status)
         home = await self._request("GET", "/home.htm")
@@ -983,8 +989,7 @@ class DellProjectorClient:
             if not on and state.power_state == PowerState.STANDBY:
                 return state
             if state.power_state in {PowerState.WARMING_UP, PowerState.COOLING}:
-                home = await self._request("GET", "/home.htm")
-                state = self._remember(self._from_pages(home, None))
+                state = self._remember(await self._read_pages())
                 if state.power_state in {PowerState.WARMING_UP, PowerState.COOLING}:
                     raise DellProjectorBusyError(
                         f"Projector at {self._host} is "

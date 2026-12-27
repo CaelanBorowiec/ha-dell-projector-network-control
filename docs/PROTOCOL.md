@@ -216,7 +216,9 @@ Checked against a standby unit, then one lamp cycle, in December 2026.
 | Sessions | `GET /` issues a new `ATOP` cookie without invalidating older ones. A cookie was still accepted after 10 minutes. Occasionally the cookie is only visible to the client after the body is read; retry `GET /` once. |
 | Other ports | 23, 4352 (PJLink), 3629, and 10000 were closed. SNMP answers on UDP 161, see [SNMP](#snmp). |
 
-Polling implication: read `/status.htm` while the lamp is on or in power saving, and the cheaper `/home.htm` otherwise. During cooling, poll about every 10s. An optimistic "warming" / "cooling" label only has to cover the few seconds before the firmware's own text updates, not the whole two-minute cool-down.
+`/home.htm` can go on saying `Cooling` for minutes after the lamp is in standby. It changes to `Standby` once `/status.htm` is read.
+
+Polling implication: read `/status.htm` while the lamp is on, in power saving, or cooling, and the cheaper `/home.htm` otherwise. During cooling, poll about every 10s. An optimistic "warming" / "cooling" label only has to cover the few seconds before the firmware's own text updates, not the whole two-minute cool-down.
 
 ## SNMP
 
