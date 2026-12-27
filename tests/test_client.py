@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from urllib.parse import parse_qs
 
 import aiohttp
@@ -537,6 +538,32 @@ async def test_source_without_a_signal_needs_a_live_input_first(
         assert state.source_code is None
         await client.async_set_source(118)
         assert "PrjSRC=118" in fake.posts[0]
+    finally:
+        await client.async_close()
+        await runner.cleanup()
+        agent.close()
+
+
+async def test_setting_waits_for_a_source_change_to_settle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("dell_projector.api._SOURCE_HOLD_SECONDS", 0.5)
+    fake = FakeProjector()
+    agent = FakeSnmp()
+    client, runner = await _open_with_snmp(fake, agent)
+    try:
+        started = time.monotonic()
+        await client.async_set_source(118)
+        await client.async_set_brightness(66)
+        assert time.monotonic() - started >= 0.5
+        started = time.monotonic()
+        await client.async_set_brightness(67)
+        assert time.monotonic() - started < 0.4
+        assert [oid for oid, _value in agent.sets] == [
+            OID_SOURCE,
+            OID_BRIGHTNESS,
+            OID_BRIGHTNESS,
+        ]
     finally:
         await client.async_close()
         await runner.cleanup()

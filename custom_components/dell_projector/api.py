@@ -73,8 +73,11 @@ TRANSITION_HOLD_SECONDS = 45.0
 SNMP_RETRY_SECONDS = 15 * 60
 # HTTP still refreshes web-only fields this often while SNMP is in use.
 HTTP_REFRESH_SECONDS = 60
-# Switching back to HDMI-A took up to 4s to show in the agent's reading.
+# Switching back to HDMI-A usually takes about 3.5s to show in SNMP.
 _SOURCE_SETTLE_SECONDS = 8.0
+# A setting written while the input is switching can be lost, even though SNMP
+# reads the new value back.
+_SOURCE_HOLD_SECONDS = 5.0
 
 ECO_MODE_ON = 27
 ECO_MODE_OFF = 28
@@ -405,6 +408,7 @@ class DellProjectorClient:
         # Set once the agent has answered a write.
         self._snmp_write_confirmed = False
         self._snmp_write_retry_at = 0.0
+        self._source_settled_at = 0.0
         self._last_http = 0.0
 
     @property
@@ -710,6 +714,7 @@ class DellProjectorClient:
         return True
 
     async def _snmp_set(self, oid: str, value: int) -> bool:
+        await asyncio.sleep(max(0.0, self._source_settled_at - time.monotonic()))
         if not await self._snmp_write(oid, value):
             return False
         try:
@@ -725,6 +730,7 @@ class DellProjectorClient:
             accepted.add(0)
         if code not in _SOURCE_CODES or not await self._snmp_write(OID_SOURCE, wanted):
             return False
+        self._source_settled_at = time.monotonic() + _SOURCE_HOLD_SECONDS
         deadline = time.monotonic() + _SOURCE_SETTLE_SECONDS
         while time.monotonic() < deadline:
             try:
