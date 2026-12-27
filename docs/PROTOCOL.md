@@ -1,4 +1,4 @@
-# Dell 7609WU Web Management HTTP Protocol
+# Dell 7609WU Network Protocol
 
 > This protocol is shared across many Dell projector models; the 7609WU was the
 > reference device used for reverse engineering.
@@ -10,12 +10,14 @@ unit and from the firmware's own HTML/JS.
 
 The projector runs a minimal HTTP/1.0 server on port 80. There is no JSON API:
 state is read by scraping two fixed-format HTML pages, and commands are issued
-by replaying the HTML form posts the built-in web UI makes.
+by replaying the HTML form posts the built-in web UI makes. The 7609WU also
+answers [SNMP](#snmp), which is faster but covers fewer settings.
 
 - [Session handling](#session-handling)
 - [Authentication](#authentication)
 - [Reading state](#reading-state)
 - [Sending commands](#sending-commands)
+- [SNMP](#snmp)
 - [Value enums](#value-enums)
 - [RS232 cross-reference](#rs232-cross-reference)
 
@@ -212,9 +214,65 @@ Checked against a standby unit, then one lamp cycle, in December 2026.
 | `Volume=<n>&btnVol=Submit` only | Volume changed to `<n>`. Brightness, contrast, and video mode also changed (video mode landed on Custom). Do not send partial bodies. |
 | `Power Saving` | Separate from standby. Picture fields are real (radios checked). `PwSave` itself can be unselected. A later status post moved the unit to `Lamp ON`. |
 | Sessions | `GET /` issues a new `ATOP` cookie without invalidating older ones. A cookie was still accepted after 10 minutes. Occasionally the cookie is only visible to the client after the body is read; retry `GET /` once. |
-| Other ports | 23, 4352 (PJLink), 3629, and 10000 were closed. HTTP is the only control channel on this unit. |
+| Other ports | 23, 4352 (PJLink), 3629, and 10000 were closed. SNMP answers on UDP 161, see [SNMP](#snmp). |
 
 Polling implication: read `/status.htm` while the lamp is on or in power saving, and the cheaper `/home.htm` otherwise. During cooling, poll about every 10s. An optimistic "warming" / "cooling" label only has to cover the few seconds before the firmware's own text updates, not the whole two-minute cool-down.
+
+## SNMP
+
+The 7609WU has an SNMP agent on UDP 161 that accepts v1 and v2c. The read
+community is `public` and the write community is `private`. The write community
+can be changed on the Password Setting page. The web admin password does not
+protect SNMP. A write with the wrong community gets no reply, not an error.
+
+`sysObjectID` is `1.3.6.1.4.1.674.10901.200.1`. The integration uses SNMP only
+when it sees that value, because other models may number their inputs
+differently.
+
+The objects below are under `1.3.6.1.4.1.2699.2.4.1`. Each mapping was checked
+by writing over SNMP and reading `/status.htm`.
+
+| Setting | Object | SNMP value | Web value |
+|---|---|---|---|
+| Power state (read) | `.4.2.0` | `7` off, `8` low power, `9` cooling, `11` on | `PJSTATE2` |
+| Power command (write) | `.4.3.0` | `7` off, `11` on | `PowerOff`, `PowerOn` |
+| Source | `.6.1.1.3.1` | `1`-`8`; `0` when there is no signal | `113`-`120` |
+| Brightness | `.6.1.1.4.1` | `0`-`100` | same |
+| Contrast | `.6.1.1.6.1` | `0`-`100` | same |
+| Blank screen | `.6.2.0` | `1` on, `2` off | `85`, `170` |
+| Aspect | `.6.3.0` | `3` 1:1, `7` 4:3, `5` 16:9 | `1`, `2`, `3` |
+| Lamp power | `.7.1.1.4.1` | `5` ECO, `4` full | `27`, `28` |
+| Lamp hours (read) | `.7.1.1.5.1` | hours | `LAMPHR` |
+| Volume | `.16.2.0` | `0`-`1000` in steps of 50 | `0`-`20` |
+
+Dell's 4320 documentation lists power state `10` as warming up. It has not been
+seen on the 7609WU. No objects were found for video mode, projection mode, the
+power-saving timeout, or auto adjust.
+
+Do not write `.7.1.1.7.1`, `.8.1.1.6.1`, `.10.1.1.6.1`, or `.11.1.1.5.1`. They
+are the lamp, fan, and temperature reset objects.
+
+Behavior to allow for:
+
+- After power on, the web page says `Lamp ON` while SNMP still reads `7`, then
+  `8`. It reached `11` about 13s later.
+- With the lamp off, each object takes about 1.3s and most hold placeholders:
+  brightness and contrast read `50`, volume and lamp hours read `0`. Only the
+  power state is useful then.
+- A request for many objects in standby keeps the agent busy, and the web server
+  did not answer until it finished.
+- Switching from DisplayPort back to HDMI-A took about 4s to show in the source
+  object.
+
+| Request, lamp on | Median |
+|---|---|
+| Read one object | 0.30s |
+| Read five objects | 1.0s |
+| Write one object | 0.52s |
+
+The web server sometimes never answers a request, with or without SNMP traffic
+from the same client. The next request usually works, so the client gives up on a
+page after 10s and asks once more. Posts are never repeated this way.
 
 ## Value enums
 
