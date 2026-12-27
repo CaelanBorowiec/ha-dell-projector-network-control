@@ -404,6 +404,7 @@ async def test_standby_poll_reads_only_the_power_state() -> None:
         agent.values[OID_VOLUME] = 0
         agent.gets.clear()
         fake.home = (FIXTURES / "home_standby.htm").read_text(encoding="utf-8")
+        fake.fields["PJSTATE2"] = "Standby "
         state = await client.async_poll()
         assert agent.gets == [[OID_POWER]]
         assert state.power_state is PowerState.STANDBY
@@ -421,9 +422,32 @@ async def test_lamp_change_over_snmp_reads_the_page() -> None:
     client, runner = await _open_with_snmp(fake, agent)
     try:
         agent.values[OID_POWER] = POWER_COOLING
+        fake.fields["PJSTATE2"] = "Cooling "
         state = await client.async_poll()
         assert state.power_state is PowerState.COOLING
-        assert fake.log
+        assert fake.log == [("GET", "/status.htm")]
+    finally:
+        await client.async_close()
+        await runner.cleanup()
+        agent.close()
+
+
+async def test_page_wins_when_snmp_disagrees_about_the_lamp() -> None:
+    fake = FakeProjector()
+    agent = FakeSnmp()
+    client, runner = await _open_with_snmp(fake, agent)
+    try:
+        agent.values[OID_POWER] = POWER_OFF
+        fake.fields["PJSTATE2"] = "Cooling "
+        fake.home = (FIXTURES / "home_standby.htm").read_text(encoding="utf-8")
+        fake.home = fake.home.replace(">Standby ", ">Cooling ")
+        for _ in range(2):
+            state = await client.async_poll()
+            assert state.power_state is PowerState.COOLING
+        with pytest.raises(DellProjectorBusyError):
+            await client.async_power(True)
+        assert agent.sets == []
+        assert fake.posts == []
     finally:
         await client.async_close()
         await runner.cleanup()

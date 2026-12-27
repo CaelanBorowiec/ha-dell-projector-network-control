@@ -41,6 +41,7 @@ from dell_projector.api import (  # noqa: E402
     state_as_dict,
 )
 from dell_projector.html_form import HtmlForm  # noqa: E402
+from dell_projector.snmp import OID_POWER, SnmpError  # noqa: E402
 
 STANDBY = frozenset({PowerState.STANDBY})
 ROUNDTRIP_COUNT = 20
@@ -104,6 +105,11 @@ async def _change(
 
 async def _roundtrip(client: DellProjectorClient, problems: list[str]) -> None:
     original = await client.async_poll(identity=True)
+    deadline = time.monotonic() + 60
+    while original.source_code is None and time.monotonic() < deadline:
+        # The source is empty for a while after the lamp comes on.
+        await asyncio.sleep(5)
+        original = await client.async_poll(identity=True)
     changes = _changes(original) if original.controls_ready else {}
     if not changes or None in [value for _test, value in changes.values()]:
         _problem(problems, "a setting could not be read, so none were changed")
@@ -135,6 +141,14 @@ async def _roundtrip(client: DellProjectorClient, problems: list[str]) -> None:
             _problem(problems, f"{name}: median {median:.2f}s is over 1s")
 
 
+async def _snmp_power(client: DellProjectorClient) -> object:
+    async with client._lock:
+        try:
+            return (await client._snmp.get([OID_POWER]))[0]
+        except SnmpError as err:
+            return err
+
+
 async def _wait_for(
     client: DellProjectorClient, wanted: frozenset[PowerState], timeout: float
 ) -> bool:
@@ -145,7 +159,10 @@ async def _wait_for(
         state = await client.async_poll()
         if state.power_status != shown:
             shown = state.power_status
-            print(f"  {time.monotonic() - started:5.0f}s  {shown}")
+            print(
+                f"  {time.monotonic() - started:5.0f}s  {shown}, "
+                f"SNMP {await _snmp_power(client)}"
+            )
         if state.power_state in wanted:
             return True
         await asyncio.sleep(2)

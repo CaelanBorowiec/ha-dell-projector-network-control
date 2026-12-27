@@ -631,9 +631,9 @@ class DellProjectorClient:
         self._state = state
         return state
 
-    async def _detect_snmp(self) -> bool:
+    async def _detect_snmp(self) -> None:
         if time.monotonic() < self._snmp_retry_at:
-            return False
+            return
         try:
             object_id = (await self._snmp.get([SYS_OBJECT_ID]))[0]
         except SnmpError:
@@ -641,7 +641,6 @@ class DellProjectorClient:
         self._snmp_supported = object_id == OBJECT_ID_7609WU
         if not self._snmp_supported:
             self._snmp_lost()
-        return self._snmp_supported
 
     def _snmp_lost(self) -> None:
         self._snmp_supported = False
@@ -884,7 +883,8 @@ class DellProjectorClient:
         pages. Later calls fetch ``/status.htm`` only while the lamp is on or
         in power saving, and the cheaper ``/home.htm`` otherwise. While SNMP
         is in use the pages are read once a minute and when the lamp changes
-        state.
+        state. A page that was just read wins, because SNMP can be seconds
+        behind it after a power command.
         """
         async with self._lock:
             live = await self._read_snmp_live() if self._snmp_supported else None
@@ -899,12 +899,10 @@ class DellProjectorClient:
                 if live is None or self._state is None:
                     raise
                 _LOGGER.debug("Using SNMP only for %s: %s", self._host, err)
-                state = self._state
+                state = self._apply_snmp(self._state, live)
             self._last_http = time.monotonic()
-            if not self._snmp_supported and await self._detect_snmp():
-                live = await self._read_snmp_live()
-            if live is not None:
-                state = self._apply_snmp(state, live)
+            if not self._snmp_supported:
+                await self._detect_snmp()
             return self._remember(state)
 
     async def _read_pages(self, *, identity: bool) -> ProjectorState:
