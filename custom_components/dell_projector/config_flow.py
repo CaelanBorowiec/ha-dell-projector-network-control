@@ -44,11 +44,12 @@ class DellProjectorConfigFlow(ConfigFlow, domain=DOMAIN):
         # Short-lived session, closed here. The shared HA session is not used:
         # aiohttp drops cookies for bare IP hosts, and this flow must not leak
         # a session per attempt.
-        async with aiohttp.ClientSession(
-            cookie_jar=aiohttp.DummyCookieJar()
-        ) as session:
-            client = DellProjectorClient(host, session, password=password)
+        session = aiohttp.ClientSession(cookie_jar=aiohttp.DummyCookieJar())
+        client = DellProjectorClient(host, session, password=password)
+        try:
             return await client.async_poll(identity=True)
+        finally:
+            await client.async_close()
 
     @staticmethod
     def _title(state: ProjectorState) -> str:

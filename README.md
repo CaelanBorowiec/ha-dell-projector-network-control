@@ -10,8 +10,9 @@
 
 A Home Assistant integration for controlling compatible Dell projectors (7609WU, 1610HD, 4210X, 4220, 4310WX, 4320, S320wi, and others) over the
 network, using the projector's built-in web management page instead of an RS232
-cable. Dell never documented this HTTP interface, so it was reverse-engineered
-for this project. The full write-up is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
+cable. The 7609WU is also controlled over SNMP, which is faster. Dell never
+documented the web interface, so it was reverse-engineered for this project. The
+full write-up is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 This integration works with any Dell projector that uses the "Web Management" interface with the `ATOP` cookie and MD5 challenge-response login.
 
@@ -68,6 +69,18 @@ You can add as many projectors as you like, one config entry per unit. The
 integration polls each projector every 60 seconds, and about every 10 seconds
 while the lamp is warming up or cooling down. A command's reply is the new
 state, so the entities update without an extra page fetch.
+
+### Faster control on the 7609WU
+
+On a 7609WU, power, source, blank screen, brightness, contrast, volume, aspect
+ratio, and ECO mode are sent over SNMP. Power, source, blank screen, and volume
+are checked every 10 seconds, so changes made with the remote show up sooner.
+Everything else still uses the web page and is read every 60 seconds.
+
+There is nothing to configure. Home Assistant needs to reach the projector on
+UDP port 161. If SNMP does not answer, or its write community is not the default
+`private`, commands go through the web page as before. Other models always use
+the web page.
 
 Picture, source, and audio controls are unavailable while the projector is in
 standby, warming up, or cooling. Power saving still reports those controls,
@@ -127,9 +140,10 @@ Repeat for each projector.
 | Path | Purpose |
 |---|---|
 | `custom_components/dell_projector/` | the Home Assistant integration |
-| `docs/PROTOCOL.md` | reverse-engineered HTTP API reference (7609WU reference device) |
+| `docs/PROTOCOL.md` | HTTP and SNMP reference (7609WU reference device) |
 | `tools/api-tester.html` | standalone test page. Open it in a browser, point it at a projector, and fire raw commands |
-| `tools/smoke_test.py` | CLI test of the API client (`python tools/smoke_test.py <ip> [--password X] [--command]`) |
+| `tools/smoke_test.py` | CLI test of the API client (`python tools/smoke_test.py <ip> [--password X] [--command]`). Other options change settings and cycle the lamp |
+| `tools/snmp_probe.py` | read-only SNMP check and timing |
 
 ## Notes and limitations
 
@@ -146,6 +160,9 @@ firmware's wording.
 
 The projector password is limited to 4 characters by the firmware and the
 login uses unsalted MD5. Treat it as a convenience lock, not real security.
+It does not protect SNMP: anyone on the network can control a 7609WU that still
+has the default write community. You can change it on the projector's Password
+Setting page, but the integration then sends commands through the web page.
 
 Getting into the HACS default store also requires a repo description and
 topics on GitHub. Brand icons ship inline in

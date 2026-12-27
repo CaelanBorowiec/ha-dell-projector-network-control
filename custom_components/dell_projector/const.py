@@ -13,8 +13,12 @@ DEFAULT_MODEL = "Projector"
 # only fast enough to notice the change.
 DEFAULT_SCAN_INTERVAL_SECONDS = 60
 FAST_SCAN_INTERVAL_SECONDS = 10
+# A 7609WU that answers SNMP is checked this often. The web pages are still
+# read on the slower interval so video mode and the other HTTP-only fields
+# stay current.
+SNMP_SCAN_INTERVAL_SECONDS = 10
 
-# Re-fetch /home.htm (static identity fields) every N coordinator polls.
+# Re-fetch /home.htm (static identity fields) every N steady-state polls.
 HOME_REFRESH_EVERY_N_POLLS = 15
 
 # Keep the last good snapshot for a few failed polls, then mark the device

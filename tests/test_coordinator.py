@@ -10,6 +10,7 @@ import pytest
 pytest.importorskip("pytest_homeassistant_custom_component")
 
 from fake_projector import FakeProjector
+from fake_snmp import FakeSnmp
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -20,14 +21,25 @@ from custom_components.dell_projector.api import (
 from custom_components.dell_projector.const import (
     DOMAIN,
     FAST_SCAN_INTERVAL_SECONDS,
+    SNMP_SCAN_INTERVAL_SECONDS,
 )
+from custom_components.dell_projector.snmp import OID_BRIGHTNESS
 
 
-async def _setup(hass, fake: FakeProjector):
+async def _setup(hass, fake: FakeProjector, agent: FakeSnmp | None = None):
     _runner, port = await fake.start()
+    snmp_port = await agent.start() if agent is not None else 161
 
     def factory(host, session, password=None, **kwargs):
-        return DellProjectorClient(host, session, password, port=port, read_timeout=0.4)
+        return DellProjectorClient(
+            host,
+            session,
+            password,
+            port=port,
+            read_timeout=0.4,
+            snmp_port=snmp_port,
+            snmp_timeout=0.2,
+        )
 
     with patch(
         "custom_components.dell_projector.DellProjectorClient",
@@ -90,4 +102,27 @@ async def test_device_goes_unavailable_after_three_failures(
         await entry.runtime_data.async_refresh()
         assert entry.runtime_data.last_update_success is False
     finally:
+        await runner.cleanup()
+
+
+async def test_snmp_setup_polls_every_ten_seconds(
+    hass, enable_custom_integrations
+) -> None:
+    fake = FakeProjector()
+    fake.home = fake.home.replace(">Standby </font>", ">Lamp ON </font>", 1)
+    agent = FakeSnmp()
+    entry, runner = await _setup(hass, fake, agent)
+    try:
+        assert entry.runtime_data.client.snmp_active
+        assert entry.runtime_data.update_interval == timedelta(
+            seconds=SNMP_SCAN_INTERVAL_SECONDS
+        )
+        fake.posts.clear()
+        await entry.runtime_data.async_execute(
+            lambda client: client.async_set_brightness(40)
+        )
+        assert fake.posts == []
+        assert agent.values[OID_BRIGHTNESS] == 40
+    finally:
+        agent.close()
         await runner.cleanup()

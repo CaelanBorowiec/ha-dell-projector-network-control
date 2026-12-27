@@ -26,6 +26,7 @@ from .const import (
     FAST_SCAN_INTERVAL_SECONDS,
     HOME_REFRESH_EVERY_N_POLLS,
     POLL_FAILURES_BEFORE_UNAVAILABLE,
+    SNMP_SCAN_INTERVAL_SECONDS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -59,9 +60,11 @@ class DellProjectorCoordinator(DataUpdateCoordinator[ProjectorState]):
         self._poll_count += 1
         # The client's first poll already reads both pages. Later, refresh the
         # slow identity page only occasionally, and only while it is worth it.
+        every = HOME_REFRESH_EVERY_N_POLLS
+        if self.client.snmp_active:
+            every *= DEFAULT_SCAN_INTERVAL_SECONDS // SNMP_SCAN_INTERVAL_SECONDS
         identity = self.data is not None and (
-            self.data.power_state in CONTROLS_READY
-            and self._poll_count % HOME_REFRESH_EVERY_N_POLLS == 0
+            self.data.power_state in CONTROLS_READY and self._poll_count % every == 0
         )
         try:
             state = await self.client.async_poll(identity=identity)
@@ -87,19 +90,22 @@ class DellProjectorCoordinator(DataUpdateCoordinator[ProjectorState]):
         return state
 
     def _set_interval(self, state: ProjectorState) -> None:
-        fast = (
-            state.power_state
-            in {
-                PowerState.WARMING_UP,
-                PowerState.COOLING,
-            }
-            or self.client.transition_pending
-        )
-        interval = timedelta(
-            seconds=FAST_SCAN_INTERVAL_SECONDS
-            if fast
-            else DEFAULT_SCAN_INTERVAL_SECONDS
-        )
+        if self.client.snmp_active:
+            interval = timedelta(seconds=SNMP_SCAN_INTERVAL_SECONDS)
+        else:
+            fast = (
+                state.power_state
+                in {
+                    PowerState.WARMING_UP,
+                    PowerState.COOLING,
+                }
+                or self.client.transition_pending
+            )
+            interval = timedelta(
+                seconds=FAST_SCAN_INTERVAL_SECONDS
+                if fast
+                else DEFAULT_SCAN_INTERVAL_SECONDS
+            )
         if self.update_interval != interval:
             self.update_interval = interval
 
